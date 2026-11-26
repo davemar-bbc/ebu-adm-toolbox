@@ -26,7 +26,8 @@
         {"const": "set_content_dialogue_default"},
         {"const": "add_tag_layers"},
         {"const": "add_importance_defaults"},
-        {"const": "remove_tag_list"}
+        {"const": "remove_tag_list"},
+        {"const": "fill_blank_languages"}
       ]
     }
   }

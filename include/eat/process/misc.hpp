@@ -50,4 +50,11 @@ framework::ProcessPtr make_add_block_rtimes(const std::string &name);
 /// - out_axml (DataPort<ADMData>) : output ADM data
 framework::ProcessPtr make_set_version(const std::string &name, const std::string &version);
 
+/// fill in any unset language attributes as "und" (for emission profile compliance)
+///
+/// ports:
+/// - in_axml (DataPort<ADMData>) : input ADM data
+/// - out_axml (DataPort<ADMData>) : output ADM data
+framework::ProcessPtr make_fill_blank_languages(const std::string &name);
+
 }  // namespace eat::process

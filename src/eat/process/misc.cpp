@@ -230,4 +230,47 @@ ProcessPtr make_set_version(const std::string &name, const std::string &version)
   return std::make_shared<SetVersion>(name, version);
 }
 
+
+class FillBlankLanguages : public FunctionalAtomicProcess {
+ public:
+  FillBlankLanguages(const std::string &name)
+      : FunctionalAtomicProcess(name),
+        in_axml(add_in_port<DataPort<ADMData>>("in_axml")),
+        out_axml(add_out_port<DataPort<ADMData>>("out_axml")) {}
+
+  void process() override {
+    auto adm = std::move(in_axml->get_value());
+    auto doc = adm.document.move_or_copy();
+
+    for (auto &programme : doc->getElements<adm::AudioProgramme>()) {
+      if (!programme->has<adm::AudioProgrammeLanguage>()) {
+        programme->set(adm::AudioProgrammeLanguage("und"));
+      }
+      for (auto &content : programme->getReferences<adm::AudioContent>()) {
+        content->set(adm::AudioContentLanguage("und"));
+        // If the content is dialogue then inherit the language from the programme
+        if (content->has<adm::DialogueId>()) {
+          if (content->get<adm::DialogueId>() == adm::Dialogue::DIALOGUE /*|| 
+              content->get<adm::DialogueId>() == adm::Dialogue::MIXED*/) {
+            auto lang = programme->get<adm::AudioProgrammeLanguage>();
+            content->set(adm::AudioContentLanguage(lang.get()));
+          }
+        }
+      }
+    }
+
+    adm.document = std::move(doc);
+    out_axml->set_value(std::move(adm));
+  }
+
+ private:
+  DataPortPtr<ADMData> in_axml;
+  DataPortPtr<ADMData> out_axml;
+  std::string version;
+};
+
+ProcessPtr make_fill_blank_languages(const std::string &name) {
+  return std::make_shared<FillBlankLanguages>(name);
+}
+
 }  // namespace eat::process
